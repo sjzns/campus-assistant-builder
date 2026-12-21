@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>课序 · 跨校课表演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193830;background:white;font:15px/1.6 system-ui,'PingFang SC','Microsoft YaHei',sans-serif}
+main{max-width:1140px;margin:auto;padding:26px 40px 54px}header,.row,.switch,.nav,.head,.day,.clock{display:flex;align-items:center;gap:12px}
+header,.row,.head{justify-content:space-between}header{padding-bottom:20px;border-bottom:1px solid #dce7e2}
+b,button{font-weight:600}header b{font-size:20px;letter-spacing:.09em}header span,.muted,footer{color:#557069;font-size:13px}
+svg{width:36px;height:36px}h1{font:600 clamp(26px,4vw,38px)/1.25 Georgia,'Songti SC',SimSun,serif;margin:0 0 9px}p{margin:0}.row{margin:34px 0 27px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:1px solid #dae6e1;background:white;border-radius:11px;min-height:39px;padding:7px 14px}
+button:hover{border-color:#258775}button:disabled{color:#94a69f;cursor:default;border-color:#edf0ef}button:focus-visible{outline:3px solid #e6aa50;outline-offset:2px}
+.switch{gap:3px;padding:5px;border-radius:15px;background:#eff5f2}.switch button{border:none;background:transparent;padding:7px 19px}.switch button[aria-pressed=true]{background:#155c4d;color:white;box-shadow:0 3px 5px #17584822}
+.layout{display:grid;grid-template-columns:272px 1fr;gap:36px;align-items:start}
+aside{background:#f4f8f6;padding:22px;border:1px solid #e4ece7;border-radius:22px}aside h2{font-size:20px;margin:3px 0 6px}aside .small{font-size:12px;letter-spacing:.12em;color:#20695a}
+dl{display:grid;grid-template-columns:4.6em 1fr;row-gap:12px;font-size:14px;margin:23px 0}dt{color:#58736c}dd{text-align:right;margin:0;font-weight:500}
+.note{border-top:1px solid #d5e5df;padding:16px 0 0;margin-top:17px;font-size:14px}
+.head h2{margin:0;font-size:23px}.nav{gap:5px}.nav button{padding:6px 12px}#weeks{display:flex;gap:4px;flex-wrap:wrap;margin:16px 0}
+#weeks button{font:500 13px system-ui;padding:0;min-height:32px;flex:1;min-width:27px;border-radius:9px;border:none;background:#f3f6f5}
+#weeks button[aria-pressed=true]{background:#155c4d;color:white}#weeks button:hover{box-shadow:inset 0 0 0 1px #388a79}
+.day{align-items:flex-start;border-top:1px solid #e7eeeb;padding:10px 0}
+.day h3{width:76px;flex:none;font-size:15px;margin:6px 0 0}.day h3 span{display:block;color:#57776f;font-size:13px;font-weight:400}
+.classes{flex:1;min-width:0;display:grid;gap:7px}.course{display:grid;align-items:center;grid-template-columns:124px 1fr auto;gap:12px;border-radius:14px;background:#eff7f3;padding:10px 15px;color:#145644}
+.t1{background:#f0f2fa;color:#414a7b}.t2{background:#faf5ea;color:#725412}.t3{background:#f8f2f7;color:#764167}
+.clock{display:grid;gap:1px;font-variant-numeric:tabular-nums}.course small{font-size:12px}.course b{display:block;font-size:16px}.course p{font-size:13px}
+.tag{border-radius:8px;background:#ffe5d6;color:#8a3216;padding:3px 9px;font-size:12px;font-weight:600}
+.notice{padding:4px 0;font-size:13px;color:#92501b}.rest{padding:5px 0;color:#63766f;font-size:14px}
+footer{border-top:1px solid #e2ebe6;padding-top:18px;margin-top:26px}code{font-size:13px;word-break:break-all}
+@media(max-width:840px){main{padding:20px}.layout{grid-template-columns:1fr;gap:24px}aside{order:2}.row{margin:24px 0 20px}.switch{width:100%}.switch button{flex:1}#weeks{display:grid;grid-template-columns:repeat(8,1fr)}#weeks:has(button:nth-child(18)){grid-template-columns:repeat(9,1fr)}#weeks button{min-width:0}}
+@media(max-width:540px){main{padding:16px}.course{grid-template-columns:1fr;gap:2px;padding:10px 13px}.clock{display:flex;gap:9px;font-size:13px}.tag{justify-self:start}
+.day h3{width:54px}.nav button{padding:5px 9px}header span{font-size:12px}.row{gap:15px}.course b{font-size:17px}#weeks button{min-height:36px}.day{gap:8px}}
+
+[hidden]{display:none!important}.filebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filebar label{background:#155c4d;color:white;padding:9px 16px;border-radius:12px;cursor:pointer;position:relative;overflow:hidden}
+.filebar label:focus-within{outline:3px solid #e6aa50;outline-offset:2px}
+.filebar input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#status:not(:empty){padding:10px 15px;background:#fff3de;color:#78410d;border-radius:12px;margin:10px 0 20px}
+aside,article,.head,.row,.course p,.course b{overflow-wrap:anywhere}.course > div{min-width:0}
+</style>
+</head>
+<body>
+<main>
+<header><div class="nav"><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#155c4d"/><path d="M10 13H23Q30 13 30 20V29H17Q10 29 10 22Z" fill="#c2efda"/><path d="M11 14Q20 21 29 28" fill="none" stroke="#155c4d" stroke-width="2"/><circle cx="28" cy="10" r="3" fill="#ffd390"/></svg><b>课序</b></div><span id="mode">虚构数据 · 离线交互演示</span></header>
+<div class="row"><div><h1 id="headline">两所学校，两种校历</h1><p class="muted" id="subtitle">切换学校和教学周，查看作息、单双周、调课与冲突如何变化。</p></div>
+<div role="group" aria-label="学校" class="switch" id="schools"></div><div class="filebar" id="actions" hidden>
+<label>选择课表<input type="file" id="picker" accept=".json,application/json"></label>
+<button id="clear" disabled>清空视图</button>
+</div></div>
+<div role="status" aria-live="polite" id="status"></div>
+<div class="layout">
+<aside><div class="small">学校配置</div><h2 id="school"></h2><p class="muted" id="campus"></p><dl id="facts"></dl><div class="note" id="hint"></div>
+<div class="note" id="how"><b>换成你的学校</b><p style="margin-top:6px">复制对应目录下的 <code>example</code>，修改校历和字段映射，再用虚构课程校验。先查看 <code>school-review.md</code> 中的授权清单。</p></div></aside>
+<section aria-label="一周课程"><div class="head"><div aria-live="polite"><h2 id="title"></h2><div id="range" class="muted"></div></div><div class="nav"><button id="prev">上一周</button><button id="next">下一周</button></div></div>
+<div id="weeks" role="group" aria-label="选择教学周"></div><div id="schedule"></div></section>
+</div>
+<footer id="disclaimer">本页仅展示两组内置样例的计算结果，未连接教务系统。页面与 Android 原型使用同一批转换数据，界面各自独立。示例中的时间、姓名与学校均为虚构。</footer>
+<details style="margin-top:12px;color:#425e54;font-size:13px"><summary style="cursor:pointer">使用许可与责任声明</summary><div style="white-space:pre-wrap;line-height:1.8;padding:10px 0">__NOTICE__</div></details>
+</main>
+<script>
+"use strict";
+const samples=__SAMPLES__;
+const isDemo=samples.length===2;
+const $=id=>document.getElementById(id);
+let index=0,week=1;
+function add(parent,tag,text='',className=''){
+ const node=document.createElement(tag); node.className=className;
+ node.textContent=text; parent.appendChild(node); return node;
+}
+const fmt=d=>Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日';
+function shift(date,n){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+function select(i){
+ index=i;week=1;
+ const {profile:p,stats:s}=samples[i];
+ Array.from($('schools').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ $('school').textContent=p.name;
+ $('campus').textContent=p.campus+' · '+p.term+' · '+p.id;
+ const facts=$('facts');facts.replaceChildren();
+ const factsToShow=[['首周周一',p.first_monday],['学期',p.weeks+' 周'],['每日节次',p.periods.length+' 节'],['首节开始',p.periods[0][0]]];
+ if(isDemo)factsToShow.push(['表头',i?'英文 · 无教师列':'中文 · 含教师列'],['输入',s.rows+' 行']);
+ else factsToShow.push(['时区',p.timezone]);
+ if(s)factsToShow.push(['实际安排',s.events+' 次'],['冲突',s.conflict_days+' 天']);
+ for(const [k,v] of factsToShow){
+  add(facts,'dt',k);add(facts,'dd',v)
+ }
+ $('hint').textContent=!isDemo?'仅选择来源可信、由配套 convert 命令生成的本校 JSON 文件。请以校方正式通知为准。':i?'查看第 2 周。周五停课，周六有双周实践课。原表未提供教师列，界面保留缺失提示。':'查看第 1 周。周三停课，实验课移至周六。周五两门课在第 2 节重叠，两门都保留。';
+ $('weeks').replaceChildren();
+ for(let n=1;n<=p.weeks;n++){
+  const b=add($('weeks'),'button',String(n)); b.setAttribute('aria-label','第 '+n+' 周');
+  b.onclick=()=>{week=n;render()};
+ }
+ render()
+}
+function render(){
+ const {profile:p,events}=samples[index];
+ const begin=shift(p.first_monday,(week-1)*7);
+ $('title').textContent='第 '+week+' 周';
+ $('range').textContent=fmt(begin)+' – '+fmt(shift(begin,6));
+ $('prev').disabled=week===1;$('next').disabled=week===p.weeks;
+ Array.from($('weeks').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j+1===week)));
+ const mount=$('schedule');mount.replaceChildren();
+ if(!isDemo&&!events.length){
+  add(mount,'p','尚未导入课表。点击「选择课表」，核对课程数量后确认。','rest');return;
+ }
+ for(let n=0;n<7;n++){
+  const d=shift(begin,n),list=events.filter(e=>e.date===d);
+  const row=add(mount,'div','','day');add(add(row,'h3','周'+'一二三四五六日'[n]),'span',fmt(d));
+  const body=add(row,'div','','classes'),from=p.exceptions[d];
+  if(from===null)add(body,'div','当日停课','notice');
+  else if(from)add(body,'div','调课 · 按 '+fmt(from)+' 原课表上课','notice');
+  else if(!list.length)add(body,'div','无课','rest');
+  for(const e of list){
+   const clash=list.some(t=>e!==t && t.start<=e.end && t.end>=e.start);
+   const card=add(body,'article','','course t'+((e.code.charCodeAt(0)+e.start)%4));
+   const time=add(card,'div','','clock');
+   add(time,'span',p.periods[e.start-1][0]+' – '+p.periods[e.end-1][1]);
+   add(time,'small','第 '+e.start+(e.end===e.start?'':'–'+e.end)+' 节');
+   const info=add(card,'div');add(info,'b',e.title);add(info,'p',[e.teacher||'未注明教师',e.room].filter(Boolean).join(' · '));
+   if(clash)add(card,'span','时间重叠','tag');
+  }
+ }
+}
+if(isDemo)samples.forEach(({profile:p},i)=>{const b=add($('schools'),'button',p.name.replace('（虚构）',''));b.onclick=()=>select(i)});
+$('prev').onclick=()=>{if(week>1){week--;render()}};
+$('next').onclick=()=>{if(week<samples[index].profile.weeks){week++;render()}};
+
+function checkDocument(data,p){
+ function check(ok){if(!ok)throw new Error('invalid')}
+ const exact=(obj,keys)=>obj!==null && typeof obj==='object' && !Array.isArray(obj) && Object.keys(obj).length===keys.split(',').length && Object.keys(obj).sort().join(',')===keys;
+ check(exact(data,'calendar_id,events,format,school,term'));
+ check(data.format==='campus-local-1' && data.school===p.id && data.term===p.term && data.calendar_id===p.calendar_id);
+ const events=data.events;
+ check(Array.isArray(events) && events.length>0 && events.length<=3000);
+ const end=shift(p.first_monday,p.weeks*7);
+ const seen=new Map(), times=new Map(), overlap=new Set();
+ for(const e of events){
+  check(exact(e,'code,date,end,room,start,teacher,title'));
+  check(typeof e.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && shift(e.date,0)===e.date &&
+        e.date>=p.first_monday && e.date<end && p.exceptions[e.date]!==null);
+  check(Number.isInteger(e.start) && Number.isInteger(e.end) && e.start>=1 && e.end>=e.start && e.end<=p.periods.length);
+  for(const key of ['code','title','teacher','room']){
+   const s=e[key];
+   check(typeof s==='string' && s.length<=144 && !/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(s));
+  }
+  check(e.code.trim() && e.title.trim());
+  const key=JSON.stringify([e.date,e.code,e.title,e.teacher,e.room]);
+  const mask=((1<<(e.end-e.start+1))-1)<<(e.start-1);
+  check(!(seen.get(key)&mask));
+  seen.set(key,(seen.get(key)||0)|mask);
+  if(times.get(e.date)&mask)overlap.add(e.date);
+  times.set(e.date,(times.get(e.date)||0)|mask);
+ }
+ events.sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start||a.end-b.end);
+ return {events,stats:{events:events.length,conflict_days:overlap.size}};
+}
+if(!isDemo){
+ const item=samples[0], p=item.profile;
+ document.title='课序 · 离线课表';
+ $('mode').textContent='非官方 · 本地文件';
+ $('headline').textContent='我的一周';
+ $('subtitle').textContent='课表仅在当前页面中显示，刷新后需重新选择。';
+ $('how').textContent='清空视图不会删除磁盘上的源文件。请勿在共享设备导入或展示个人信息。';
+ $('disclaimer').textContent='独立离线工具。请自行核实课程安排和数据使用权限。页面不上传课表，不写入浏览器本地存储。';
+ $('schools').hidden=true;
+ $('actions').hidden=false;
+ const picker=$('picker'),clear=$('clear'),status=$('status');
+ picker.onchange=async()=>{
+  const file=picker.files[0];
+  if(!file)return;
+  picker.value=''; picker.disabled=true;clear.disabled=true;status.textContent='';
+  try{
+   if(!file.size||file.size>1048576)throw new Error('size');
+   const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()).trim();
+   const parsed=JSON.parse(raw);
+   if(JSON.stringify(parsed)!==raw)throw new Error('format');
+   const result=checkDocument(parsed,p);
+   if(!confirm('共 '+result.stats.events+' 次课，存在冲突的日期有 '+result.stats.conflict_days+' 天。是否载入并替换当前视图？'))return;
+   Object.assign(item,result);
+   select(0);
+   week=1+Math.floor((Date.parse(result.events[0].date)-Date.parse(p.first_monday))/604800000);
+   render();
+  }catch(_){
+   status.textContent='导入失败，保留原课表。请使用匹配本校校历、未经编辑且不超过 1 MiB 的转换文件。';
+  }finally{picker.disabled=false;clear.disabled=!item.events.length}
+ };
+ clear.onclick=()=>{item.events=[];item.stats=null;clear.disabled=true;status.textContent='';select(0)};
+}
+select(0);
+</script>
+</body>
+</html>
